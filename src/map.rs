@@ -83,6 +83,14 @@ use crate::{Equivalent, GetDisjointMutError, TryReserveError};
 /// Internally, `OrderMap<K, V, S>` just holds an [`IndexMap<K, V, S>`](IndexMap).
 /// Thus the complexity of the two are the same for most methods.
 ///
+/// # Logic errors
+///
+/// It is a logic error to modify a key while it is in the map so that its
+/// `Hash` or equality behavior changes. The [`MutableKeys`] trait provides
+/// mutable access to keys and documents this restriction. After such a
+/// modification, lookups can fail and the map can contain duplicate logical
+/// keys. The map remains memory-safe, but its logical invariants no longer hold.
+///
 /// # Examples
 ///
 /// ```
