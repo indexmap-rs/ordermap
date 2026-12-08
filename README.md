@@ -16,6 +16,23 @@ Note: this crate was originally what became the `indexmap` crate, and
 it was deprecated for a while in favor of that, but then `ordermap`
 returned as a wrapper over `indexmap` with stronger ordering properties.
 
+# Example
+
+```rust
+use ordermap::OrderMap;
+
+let mut map = OrderMap::new();
+map.insert("b", 2);
+map.insert("a", 1);
+map.insert("c", 3);
+
+// Iteration follows insertion order, independent of hashing.
+assert_eq!(map.keys().copied().collect::<Vec<_>>(), ["b", "a", "c"]);
+
+// Entries can also be reached by their insertion index.
+assert_eq!(map.get_index(1), Some((&"a", &1)));
+```
+
 # Background
 
 This was inspired by Python 3.6's new dict implementation (which remembers
