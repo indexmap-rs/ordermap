@@ -909,6 +909,7 @@ impl<T, S> OrderSet<T, S> {
     /// # Panics
     ///
     /// Panics when `index >= self.len()`.
+    #[track_caller]
     pub fn select_nth_unstable(&mut self, index: usize) -> (&Slice<T>, &T, &Slice<T>)
     where
         T: Ord,
@@ -929,6 +930,7 @@ impl<T, S> OrderSet<T, S> {
     /// # Panics
     ///
     /// Panics when `index >= self.len()`.
+    #[track_caller]
     pub fn select_nth_unstable_by<F>(
         &mut self,
         index: usize,
@@ -953,6 +955,7 @@ impl<T, S> OrderSet<T, S> {
     /// # Panics
     ///
     /// Panics when `index >= self.len()`.
+    #[track_caller]
     pub fn select_nth_unstable_by_key<K, F>(
         &mut self,
         index: usize,
