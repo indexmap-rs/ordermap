@@ -1,5 +1,13 @@
 # Releases
 
+## 1.3.0 (2026-12-11)
+
+- Added `OrderMap::select_nth_unstable{_by,_by_key,_keys}`.
+- Added `OrderSet::select_nth_unstable{,_by,_by_key}`.
+- Improved code generation for index assertions.
+- Improved code generation when shifting many indices.
+- Miscellaneous doc improvements.
+
 ## 1.2.2 (2026-09-04)
 
 - Fix item hygiene in map and set macros. Previously, an internal `const CAP`
