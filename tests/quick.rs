@@ -61,7 +61,7 @@ macro_rules! quickcheck_limit {
                     let mut quickcheck = QuickCheck::new();
                     if cfg!(miri) {
                         quickcheck = quickcheck
-                            .r#gen(Gen::new(10))
+                            .rng(Gen::new(10))
                             .tests(10)
                             .max_tests(100);
                     }
@@ -741,6 +741,40 @@ quickcheck_limit! {
         }
         // check the order
         itertools::assert_equal(map.keys(), initial_map.keys().filter(|&k| !remove_map.contains_key(k)));
+    }
+
+    fn select_nth_unstable(keyvals: Large<Vec<(i8, i8)>>, idx: usize) -> () {
+        let keyvals = keyvals.0;
+
+        if keyvals.is_empty() {
+            return;
+        }
+
+        let mut map: OrderMap<_, _> = OrderMap::from_iter(keyvals.to_vec());
+
+        let idx = idx % map.len();
+
+        let (fst, (at, _), lst) = map.select_nth_unstable_keys(idx);
+
+        for k in fst.keys() {
+            assert!(k <= at);
+        }
+        for k in lst.keys() {
+            assert!(at <= k);
+        }
+
+        let mut keys = map.keys();
+        let idx_key = keys[idx];
+        for (i, fst) in (0..idx).zip(&mut keys) {
+            assert!(*fst <= idx_key);
+            assert_eq!(map.get_index_of(fst), Some(i));
+        }
+        assert_eq!(*keys.next().unwrap(), idx_key);
+        assert_eq!(map.get_index_of(&idx_key), Some(idx));
+        for (i, lst) in (idx + 1..).zip(keys) {
+            assert!(idx_key <= *lst);
+            assert_eq!(map.get_index_of(lst), Some(i));
+        }
     }
 
     fn sort_1(keyvals: Large<Vec<(i8, i8)>>) -> () {

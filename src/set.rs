@@ -76,6 +76,14 @@ use crate::{Equivalent, TryReserveError};
 /// Internally, `OrderSet<T, S>` just holds an [`IndexSet<T, S>`](IndexSet).
 /// Thus the complexity of the two are the same for most methods.
 ///
+/// # Logic errors
+///
+/// It is a logic error to modify a value while it is in the set so that its
+/// `Hash` or equality behavior changes. The [`MutableValues`] trait provides
+/// mutable access to values and documents this restriction. After such a
+/// modification, lookups can fail and the set can contain duplicate logical
+/// values. The set remains memory-safe, but its logical invariants no longer hold.
+///
 /// # Examples
 ///
 /// ```
@@ -886,6 +894,78 @@ impl<T, S> OrderSet<T, S> {
         F: FnMut(&T) -> bool,
     {
         self.inner.retain(keep)
+    }
+
+    /// Reorders the set such that the value at `index` is at a
+    /// sort-order position. All values before `index` will be `<=` to this value, and all
+    /// values after will be `>=` to it, according to the default ordering of the values.
+    ///
+    /// This reordering is unstable (i.e. any value that compares equal to the nth value may end
+    /// up at that position), in-place (i.e. does not allocate), and runs in *O*(*n* + *c*) time,
+    /// where *n* is the length of the set and *c* is the capacity.
+    ///
+    /// Analogous to [`slice::select_nth_unstable`].
+    ///
+    /// # Panics
+    ///
+    /// Panics when `index >= self.len()`.
+    #[track_caller]
+    pub fn select_nth_unstable(&mut self, index: usize) -> (&Slice<T>, &T, &Slice<T>)
+    where
+        T: Ord,
+    {
+        self.inner.select_nth_unstable(index)
+    }
+
+    /// Reorders the set with a comparator function such that the value at `index` is at a
+    /// sort-order position. All values before `index` will be `<=` to this value, and all
+    /// values after will be `>=` to it, according to the comparator function.
+    ///
+    /// This reordering is unstable (i.e. any value that compares equal to the nth value may end
+    /// up at that position), in-place (i.e. does not allocate), and runs in *O*(*n* + *c*) time,
+    /// where *n* is the length of the set and *c* is the capacity.
+    ///
+    /// Analogous to [`slice::select_nth_unstable_by`].
+    ///
+    /// # Panics
+    ///
+    /// Panics when `index >= self.len()`.
+    #[track_caller]
+    pub fn select_nth_unstable_by<F>(
+        &mut self,
+        index: usize,
+        compare: F,
+    ) -> (&Slice<T>, &T, &Slice<T>)
+    where
+        F: FnMut(&T, &T) -> Ordering,
+    {
+        self.inner.select_nth_unstable_by(index, compare)
+    }
+
+    /// Reorders the set with a sort-key extraction function such that the value at `index` is at a
+    /// sort-order position. All values before `index` will be `<=` to this value, and all
+    /// values after will be `>=` to it, according to the sort key.
+    ///
+    /// This reordering is unstable (i.e. any value that compares equal to the nth value may end
+    /// up at that position), in-place (i.e. does not allocate), and runs in *O*(*n* + *c*) time,
+    /// where *n* is the length of the set and *c* is the capacity.
+    ///
+    /// Analogous to [`slice::select_nth_unstable_by_key`].
+    ///
+    /// # Panics
+    ///
+    /// Panics when `index >= self.len()`.
+    #[track_caller]
+    pub fn select_nth_unstable_by_key<K, F>(
+        &mut self,
+        index: usize,
+        sort_key: F,
+    ) -> (&Slice<T>, &T, &Slice<T>)
+    where
+        K: Ord,
+        F: FnMut(&T) -> K,
+    {
+        self.inner.select_nth_unstable_by_key(index, sort_key)
     }
 
     /// Sort the set's values by their default ordering.
